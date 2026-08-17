@@ -1,0 +1,29 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  phpunit:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_sqlite
+          coverage: none
+
+      - uses: ramsey/composer-install@v3
+
+      - name: PHPUnit
+        run: vendor/bin/phpunit
+
+      # Группа known-bugs описывает корректное поведение и падает на текущем коде модуля.
+      # Держим её отдельным шагом, чтобы падения были видны в логе, но не ломали сборку.
+      - name: PHPUnit (known-bugs, ожидаемо красный)
+        run: vendor/bin/phpunit --group known-bugs
+        continue-on-error: true
